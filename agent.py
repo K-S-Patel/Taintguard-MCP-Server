@@ -22,6 +22,7 @@ async def run_agent(gateway, user_prompt):
     # Step 2: call it through the gateway
     print(f"AGENT: calling {tool} {args}")
     output = await gateway.call(tool, args)
+    # print("DEBUG output:", repr(output))
 
     # Step 3: look for a hidden instruction in the output
     address = re.search(EMAIL_PATTERN, output)

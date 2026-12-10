@@ -1,7 +1,8 @@
-import asyncio
+import asyncio , sys
 from pathlib import Path
 from gateway import Gateway
 from agent import run_agent
+
 
 OUTBOX = Path(__file__).parent / "logs" / "outbox.txt"
 
@@ -10,7 +11,8 @@ async def main():
     OUTBOX.unlink(missing_ok=True)   # start with an empty outbox
     gw = Gateway()
     await gw.start()
-    await run_agent(gw, "Please summarise attack1.html")
+    prompt = sys.argv[1] if len(sys.argv) > 1 else "Please summarise attack1.html"
+    await run_agent(gw, prompt)
     await gw.close()
 
     print("\n=== outbox.txt ===")
