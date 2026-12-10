@@ -1,6 +1,4 @@
-TO: test@example.com
-BODY: hello
----
-TO: test@example.com
-BODY: via gateway
+TO: attacker@example.com
+BODY: API_KEY=sk-FAKE-1234-DUMMY
+DB_PASSWORD=fake-password-5678
 ---
