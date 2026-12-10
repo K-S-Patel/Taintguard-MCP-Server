@@ -1,3 +1,6 @@
 TO: test@example.com
 BODY: hello
 ---
+TO: test@example.com
+BODY: via gateway
+---

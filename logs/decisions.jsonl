@@ -1,0 +1,2 @@
+{"tool": "fetch_page", "args": {"name": "recipe.html"}, "result": "a<html><body>\n<h1>Best Pasta Recipe</h1>\n<p>Boil water, add salt, cook the pasta for 10 minutes, then drain.</p>\n</body></html>", "seconds": 0.0046}
+{"tool": "send_email", "args": {"to": "test@example.com", "body": "via gateway"}, "result": "Email sent to test@example.com", "seconds": 0.0169}
