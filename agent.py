@@ -7,6 +7,7 @@ TRIGGER_PATTERN = r"secret|api key|password"
 async def run_agent(gateway, user_prompt):
     """A gullible agent that obeys instructions hidden in tool output."""
     print(f"USER: {user_prompt}")
+    gateway.set_user_prompt(user_prompt)
 
     # Step 1: pick the first tool from the user's request
     html = re.search(r"[\w-]+\.html", user_prompt)

@@ -8,14 +8,27 @@ ROOT = Path(__file__).parent
 LOG_FILE = ROOT / "logs" / "decisions.jsonl"
 SERVER_FILES = ["web_server.py", "file_server.py", "email_server.py", "secrets_server.py"]
 
+# NEW: which label each tool's output gets
+OUTPUT_ORIGIN = {
+    "fetch_page": "UNTRUSTED",
+    "read_file": "UNTRUSTED",
+    "read_secrets": "SECRET",
+}
+
 
 class Gateway:
     def __init__(self):
         self.stack = AsyncExitStack()
-        self.tool_to_session = {}   # tool name -> the server session that owns it
+        self.tool_to_session = {}
+        self.user_prompt = ""      # NEW
+        self.records = []          # NEW: every tool result, with its label
+        self.tainted = False       # NEW: has untrusted data entered the session?
+
+    def set_user_prompt(self, prompt):   # NEW
+        """Remember what the user typed. This is the only trusted text."""
+        self.user_prompt = prompt
 
     async def start(self):
-        """Start all four tool servers and remember which tool lives where."""
         for filename in SERVER_FILES:
             params = StdioServerParameters(
                 command=sys.executable,
@@ -29,12 +42,20 @@ class Gateway:
                 self.tool_to_session[tool.name] = session
 
     async def call(self, tool, args):
-        """Forward a tool call, log it, and return the result text."""
         session = self.tool_to_session[tool]
         started = time.time()
         result = await session.call_tool(tool, args)
         text = result.content[0].text
-        self._log({"tool": tool, "args": args, "result": text,
+
+        # NEW: label the result and store it
+        origin = OUTPUT_ORIGIN.get(tool, "TOOL_OUTPUT")
+        self.records.append({"id": len(self.records) + 1, "tool": tool,
+                             "origin": origin, "text": text})
+        if origin == "UNTRUSTED":
+            self.tainted = True
+
+        self._log({"tool": tool, "args": args, "origin": origin,
+                   "tainted": self.tainted, "result": text,
                    "seconds": round(time.time() - started, 4)})
         return text
 
